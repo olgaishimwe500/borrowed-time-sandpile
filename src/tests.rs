@@ -83,3 +83,56 @@ fn topple_keeps_extra_grains() {
     grid.topple(1, 1);
     assert_eq!(grid.get(1, 1), 2);
 }
+
+/// Builds a grid from rows of grain counts, top row first.
+fn from_rows(rows: &[&[u32]]) -> Grid {
+    let mut grid = Grid::new(rows[0].len(), rows.len());
+    for (y, row) in rows.iter().enumerate() {
+        for (x, &n) in row.iter().enumerate() {
+            grid.add_grains(x, y, n);
+        }
+    }
+    grid
+}
+
+fn is_stable(grid: &Grid) -> bool {
+    for y in 0..grid.height() {
+        for x in 0..grid.width() {
+            if grid.get(x, y) >= 4 {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+#[test]
+fn stabilize_leaves_every_cell_below_four() {
+    let mut grid = Grid::new(9, 9);
+    grid.add_grains(4, 4, 200);
+    grid.stabilize();
+    assert!(is_stable(&grid));
+}
+
+#[test]
+fn stable_grid_has_no_avalanche() {
+    let mut grid = from_rows(&[&[3, 3], &[3, 3]]);
+    assert_eq!(grid.stabilize(), 0);
+}
+
+#[test]
+fn three_by_three_example() {
+    let mut grid = from_rows(&[&[0, 3, 0], &[2, 3, 1], &[0, 1, 0]]);
+    grid.add_grains(1, 1, 1);
+    let topples = grid.stabilize();
+    let expected = from_rows(&[&[1, 0, 1], &[3, 1, 2], &[0, 2, 0]]);
+    assert_eq!(grid, expected);
+    assert_eq!(topples, 2);
+}
+#[test]
+fn grains_are_conserved_away_from_edges() {
+    let mut grid = Grid::new(21, 21);
+    grid.add_grains(10, 10, 50);
+    grid.stabilize();
+    assert_eq!(total(&grid), 50); // too few grains to reach the edge
+}

@@ -50,7 +50,10 @@ impl Grid {
     // spills the cell at x,y once,\. it losees 4 grains and each neighbor top bottom left right gains a grain
     fn topple(&mut self, x: usize, y: usize) {
         let i = self.index(x, y);
-        assert!( self.cells[i] >= 4, "cannot topple cells({x}, {y}) with fewee than 4 grains");
+        assert!(
+            self.cells[i] >= 4,
+            "cannot topple cells({x}, {y}) with fewee than 4 grains"
+        );
         self.cells[i] -= 4;
 
         //lefy
@@ -69,6 +72,39 @@ impl Grid {
         if y + 1 < self.height {
             self.cells[(y + 1) * self.width + x] += 1;
         }
+    }
+    /// stablizes the cells. every cell should have less than 4 grains
+    pub fn stabilize(&mut self) -> u64 {
+        let mut topples = 0;
+        loop {
+            let mut changed = false;
+            for y in 0..self.height {
+                for x in 0..self.width {
+                    while self.get(x, y) >= 4 {
+                        self.topple(x, y);
+                        topples += 1;
+                        changed = true;
+                    }
+                }
+            }
+
+            if !changed {
+                return topples;
+            }
+        }
+    }
+}
+
+impl std::fmt::Display for Grid {
+    /// Prints the grain count of every cell, one row per line.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        for y in 0..self.height {
+            for x in 0..self.width {
+                write!(f, "{} ", self.get(x, y))?;
+            }
+            writeln!(f)?;
+        }
+        Ok(())
     }
 }
 
