@@ -41,6 +41,35 @@ impl Grid {
         );
         y * self.width + x
     }
+    /// adds n grains of sand to the cell at the column x and row y
+    pub fn add_grains(&mut self, x: usize, y: usize, n: u32) {
+        let i = self.index(x, y);
+        self.cells[i] += n;
+    }
+
+    // spills the cell at x,y once,\. it losees 4 grains and each neighbor top bottom left right gains a grain
+    fn topple(&mut self, x: usize, y: usize) {
+        let i = self.index(x, y);
+        assert!( self.cells[i] >= 4, "cannot topple cells({x}, {y}) with fewee than 4 grains");
+        self.cells[i] -= 4;
+
+        //lefy
+        if x > 0 {
+            self.cells[y * self.width + (x - 1)] += 1;
+        }
+        //right
+        if x + 1 < self.width {
+            self.cells[y * self.width + (x + 1)] += 1;
+        }
+        //up
+        if y > 0 {
+            self.cells[(y - 1) * self.width + x] += 1;
+        }
+        //down
+        if y + 1 < self.height {
+            self.cells[(y + 1) * self.width + x] += 1;
+        }
+    }
 }
 
 #[cfg(test)]
