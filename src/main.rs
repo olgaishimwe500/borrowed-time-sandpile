@@ -1,21 +1,40 @@
 use borrowed_time::Grid;
+use clap::Parser;
+
+#[derive(Parser)]
+#[command(version, about)]
+struct Args {
+    /// width and heigh of the 10x10 grid
+    #[arg(long, default_value_t = 10, value_parser = clap::value_parser!(u8).range(1..=10))]
+    size: u8,
+    ///number of grains that gets grop
+    #[arg(long, default_value_t = 60)]
+    grains: u32,
+    ///display final grid into terminal
+    #[arg(long)]
+    ascii: bool,
+    /// saves the ginal grid as an image
+    #[arg(long)]
+    png: Option<String>,
+}
 
 fn main() {
-    // The 3x3 example:
-    // 0 3 0
-    // 2 3 1
-    // 0 1 0
-    let mut grid = Grid::new(3, 3);
-    grid.add_grains(1, 0, 3);
-    grid.add_grains(0, 1, 2);
-    grid.add_grains(1, 1, 3);
-    grid.add_grains(2, 1, 1);
-    grid.add_grains(1, 2, 1);
-    println!("start:\n{grid}");
-
-    grid.add_grains(1, 1, 1);
-    println!("add 1 to center:\n{grid}");
-
+    let args = Args::parse();
+    let size = usize::from(args.size);
+    let mut grid = Grid::new(size, size);
+    let center = size /2;
+    
+    grid.add_grains(center, center, args.grains);
     let topples = grid.stabilize();
-    println!("result after {topples} topples:\n{grid}");
+
+    if args.ascii {
+        println!("{grid}");
+    }
+    if let Some(path) = &args.png {
+        match grid.to_image(40).save(path) {
+            Ok(()) => println!("saved {path}"),
+            Err(e) => eprintln!("Could not save {path}: {e}"),
+        }
+    }
+    println!("{} grains, {topples} topples", args.grains);
 }

@@ -136,3 +136,11 @@ fn grains_are_conserved_away_from_edges() {
     grid.stabilize();
     assert_eq!(total(&grid), 50); // too few grains to reach the edge
 }
+#[test]
+fn image_has_one_pixel_per_cell() {
+    let mut grid = Grid::new(4, 3);
+    grid.add_grains(2, 1, 3);
+    let img = grid.to_image();
+    assert_eq!(img.dimensions(), (4, 3));
+    assert_eq!(img.get_pixel(2, 1).0, grain_color(3));
+}

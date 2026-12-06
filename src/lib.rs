@@ -93,8 +93,33 @@ impl Grid {
             }
         }
     }
-}
 
+    ///convers the grip into the image one pixel per cell.
+    pub fn to_image(&self, cell_size: u32) -> image::RgbImage {
+        let w = self.width as u32 * cell_size;
+        let h = self.height as u32 * cell_size;
+        image::RgbImage::from_fn(w, h, |px, py| {
+            let on_line = px % cell_size == 0 || py % cell_size == 0;
+            if on_line {
+                image::Rgb([255,255,255])
+            }
+            else{
+                let x = (px / cell_size) as usize;
+                let y = (py / cell_size) as usize;
+                image::Rgb(grain_color(self.get(x,y)))
+            }
+        })
+    }
+}
+pub fn grain_color(grains: u32) -> [u8; 3]{
+    match grains {
+        0 => [20, 24, 40],
+        1 => [60, 110, 180],
+        2 => [235, 180, 70],
+        3 => [200, 60, 50],
+        _ => [255, 255, 255],
+    }
+}
 impl std::fmt::Display for Grid {
     /// Prints the grain count of every cell, one row per line.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
