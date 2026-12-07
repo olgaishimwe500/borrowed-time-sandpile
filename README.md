@@ -60,3 +60,4 @@ commands that allows you to run the program:
 
 ## License
 -Apache License, Version 2.0
+-MIT License
