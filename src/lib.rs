@@ -1,5 +1,5 @@
 /// working with a rectangular grid, each cell holds some grains of sand
-/// cells are stored in row by row in a single vec, the cell at the colum x and row y lives at index y * width * + x
+/// cells are stored in row by row in a single vec, the cell at the colum x and row y lives at index y * width  + x
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Grid {
@@ -10,8 +10,9 @@ pub struct Grid {
 
 ///creates an empty grid with the given width and height
 impl Grid {
+    ///creates an empty grid with the given width and heigh
     pub fn new(width: usize, height: usize) -> Self {
-        assert!(width > 0 && height > 0, "gird must not be mpty");
+        assert!(width > 0 && height > 0, "gird must not be empty");
 
         Grid {
             width,
@@ -19,15 +20,15 @@ impl Grid {
             cells: vec![0; width * height],
         }
     }
-
+    ///returns the width of the grid, num of col
     pub fn width(&self) -> usize {
         self.width
     }
-
+    ///return the height of the grid, num of rows
     pub fn height(&self) -> usize {
         self.height
     }
-
+    ///returns the numb of grains at col x and row y
     pub fn get(&self, x: usize, y: usize) -> u32 {
         self.cells[self.index(x, y)]
     }
@@ -46,8 +47,12 @@ impl Grid {
         let i = self.index(x, y);
         self.cells[i] += n;
     }
+    ///total num of grain on grid
+    pub fn total_grains(&self) -> u64 {
+        self.cells.iter().map(|&c| u64::from(c)).sum()
+    }
 
-    // spills the cell at x,y once,\. it losees 4 grains and each neighbor top bottom left right gains a grain
+    /// spills the cell at x,y once, it loses 4 grains and each neighbor top bottom left right gains a grain
     fn topple(&mut self, x: usize, y: usize) {
         let i = self.index(x, y);
         assert!(
@@ -94,7 +99,7 @@ impl Grid {
         }
     }
 
-    ///convers the grip into the image one pixel per cell.
+    ///each cell is cell size * cell size squre
     pub fn to_image(&self, cell_size: u32) -> image::RgbImage {
         let w = self.width as u32 * cell_size;
         let h = self.height as u32 * cell_size;
@@ -110,6 +115,32 @@ impl Grid {
         })
     }
 }
+
+pub const AVALANCHE_BINS: [(u64, u64); 8] = [
+    (0, 0),
+    (1, 1),
+    (2, 4),
+    (5, 9),
+    (10, 19),
+    (20, 49),
+    (50, 99),
+    (100, u64::MAX),
+];
+
+pub fn avalanche_histogram(size: &[u64]) -> [usize; 8] {
+    let mut counts = [0; 8];
+    for &size in size {
+        for (i, &(low, high)) in AVALANCHE_BINS.iter().enumerate() {
+            if (low..=high).contains(&size) {
+                counts[i] += 1;
+                break;
+            }
+        }
+    }
+    counts
+}
+
+///return the color used for a cell holding grains
 pub fn grain_color(grains: u32) -> [u8; 3] {
     match grains {
         0 => [20, 24, 40],

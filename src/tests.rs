@@ -140,7 +140,52 @@ fn grains_are_conserved_away_from_edges() {
 fn image_has_one_pixel_per_cell() {
     let mut grid = Grid::new(4, 3);
     grid.add_grains(2, 1, 3);
-    let img = grid.to_image();
-    assert_eq!(img.dimensions(), (4, 3));
-    assert_eq!(img.get_pixel(2, 1).0, grain_color(3));
+    let img = grid.to_image(10);
+    assert_eq!(img.dimensions(), (40, 30));
+    assert_eq!(img.get_pixel(25, 15).0, grain_color(3)); // inside cell (2, 1)
+    assert_eq!(img.get_pixel(20, 15).0, [255, 255, 255]); // grid line
+}
+
+#[test]
+fn order_of_adding_does_not_matter() {
+    let mut a = Grid::new(10, 10);
+    a.add_grains(3, 3, 20);
+    a.stabilize();
+    a.add_grains(6, 5, 20);
+    a.stabilize();
+
+    let mut b = Grid::new(10, 10);
+    b.add_grains(6, 5, 20);
+    b.stabilize();
+    b.add_grains(3, 3, 20);
+    b.stabilize();
+
+    let mut c = Grid::new(10, 10);
+    c.add_grains(3, 3, 20);
+    c.add_grains(6, 5, 20);
+    c.stabilize();
+
+    assert_eq!(a, b);
+    assert_eq!(a, c);
+}
+#[test]
+fn total_grains_counts_every_cell() {
+    let mut grid = Grid::new(3, 3);
+    grid.add_grains(0, 0, 2);
+    grid.add_grains(2, 1, 5);
+    assert_eq!(grid.total_grains(), 7);
+}
+
+#[test]
+fn histogram_puts_sizes_in_the_right_bins() {
+    let sizes = [0, 0, 1, 3, 4, 7, 15, 30, 60, 100, 500];
+    let counts = avalanche_histogram(&sizes);
+    assert_eq!(counts, [2, 1, 2, 1, 1, 1, 1, 2]);
+}
+
+#[test]
+fn histogram_counts_every_avalanche() {
+    let sizes = [0, 5, 12, 0, 99, 1000];
+    let counts = avalanche_histogram(&sizes);
+    assert_eq!(counts.iter().sum::<usize>(), sizes.len());
 }
