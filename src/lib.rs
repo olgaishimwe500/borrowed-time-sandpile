@@ -101,17 +101,16 @@ impl Grid {
         image::RgbImage::from_fn(w, h, |px, py| {
             let on_line = px % cell_size == 0 || py % cell_size == 0;
             if on_line {
-                image::Rgb([255,255,255])
-            }
-            else{
+                image::Rgb([255, 255, 255])
+            } else {
                 let x = (px / cell_size) as usize;
                 let y = (py / cell_size) as usize;
-                image::Rgb(grain_color(self.get(x,y)))
+                image::Rgb(grain_color(self.get(x, y)))
             }
         })
     }
 }
-pub fn grain_color(grains: u32) -> [u8; 3]{
+pub fn grain_color(grains: u32) -> [u8; 3] {
     match grains {
         0 => [20, 24, 40],
         1 => [60, 110, 180],
